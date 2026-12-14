@@ -33,8 +33,10 @@
 
   function jornadaDelDia(fecha, cfg) {
     const dia = new Date(fecha + 'T12:00:00').getDay();
-    const v = Number(cfg['jornada' + DIAS[dia]]);
-    return v > 0 ? v : cfg.jornadaDiaria;
+    const valor = cfg['jornada' + DIAS[dia]];
+    const v = Number(valor);
+    // 0 = ese día no es de jornada ordinaria: todas las horas son extra
+    return (valor !== undefined && valor !== null && valor !== '' && v >= 0) ? v : cfg.jornadaDiaria;
   }
 
   /** Texto como "9 h al día (viernes: 8,5 h)" para notas y reportes. */
@@ -43,8 +45,9 @@
     const num = function (n) { return String(Math.round(n * 100) / 100).replace('.', ','); };
     const especiales = [];
     for (let i = 1; i <= 7; i++) {
-      const d = i % 7, v = Number(cfg['jornada' + DIAS[d]]);
-      if (v > 0 && v !== cfg.jornadaDiaria) especiales.push(DIAS_TEXTO[d] + ': ' + num(v) + ' h');
+      const d = i % 7, valor = cfg['jornada' + DIAS[d]], v = Number(valor);
+      if (valor === undefined || valor === null || valor === '' || !(v >= 0) || v === cfg.jornadaDiaria) continue;
+      especiales.push(DIAS_TEXTO[d] + (v === 0 ? ': todo es extra' : ': ' + num(v) + ' h'));
     }
     return num(cfg.jornadaDiaria) + ' h al día' + (especiales.length ? ' (' + especiales.join(', ') + ')' : '');
   }
